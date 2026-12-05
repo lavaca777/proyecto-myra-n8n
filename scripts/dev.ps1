@@ -41,6 +41,12 @@ if (-not (Wait-PostgresHealthy -TimeoutSeconds 30)) {
     & (Join-Path $PSScriptRoot 'db-migrate.ps1')
 }
 
+if (Wait-N8nHealthy -TimeoutSeconds 120) {
+    Set-TelegramWebhook -WebhookUrl $publicUrl | Out-Null
+} else {
+    Write-Warning 'n8n no reporto healthy en 120 s; no se actualizo el webhook de Telegram.'
+}
+
 Write-Host ''
 docker compose ps
 Write-Host ''

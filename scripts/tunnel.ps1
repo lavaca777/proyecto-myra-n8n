@@ -39,6 +39,12 @@ if (Wait-PostgresHealthy -TimeoutSeconds 30) {
     Write-Warning 'PostgreSQL no reporto healthy. Revisa: docker compose logs postgres'
 }
 
+if (Wait-N8nHealthy -TimeoutSeconds 120) {
+    Set-TelegramWebhook -WebhookUrl $publicUrl | Out-Null
+} else {
+    Write-Warning 'n8n no reporto healthy en 120 s; no se actualizo el webhook de Telegram.'
+}
+
 Write-Host ''
 Write-Host '========================================================' -ForegroundColor Cyan
 Write-Host ' n8n local:       http://localhost:5678' -ForegroundColor Green
