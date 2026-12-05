@@ -415,9 +415,10 @@ El Excel se genera como `.xlsx` con el formato fijo del cliente:
 - `Periodo` se genera como `ene-26`, `feb-26`, etc.
 - `Fecha` se muestra como `d/m/aaaa`.
 - `Monto` es numérico, con formato de moneda CLP.
-- `Inputador` usa el usuario que registró el gasto.
-- `Encargado` queda vacío: todavía no existe un dato estructurado que lo represente;
-  no se debe asumir que sea el mismo usuario.
+- `Encargado` usa el usuario que registró el gasto; se interpreta como la persona que
+  hizo la compra.
+- `Inputador` queda vacío: es la persona que transcribe los gastos al Excel, un dato
+  que el bot todavía no captura.
 - `Empresa` usa el proveedor.
 - Las columnas sin dato en el modelo actual quedan vacías o con `N/A`, sin alterar
   el orden ni el formato.
