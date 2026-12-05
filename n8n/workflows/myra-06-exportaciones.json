@@ -1,1 +1,621 @@
-{"updatedAt":"2026-11-12T02:02:03.000Z","createdAt":"2026-11-12T00:39:12.164Z","id":"e06c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e70","name":"[MYRA] 06 · Exportaciones","description":null,"active":true,"isArchived":false,"nodes":[{"parameters":{"inputSource":"passthrough"},"id":"e06c0a2e-0000-4000-8000-000000000001","name":"Cuando se ejecuta","type":"n8n-nodes-base.executeWorkflowTrigger","typeVersion":1.2,"position":[0,160]},{"parameters":{"mode":"expression","numberOutputs":2,"output":"={{ ['administrador','gerencia'].includes(String($json.usuario_rol || '').toLowerCase()) ? 0 : 1 }}"},"id":"e06c0a2e-0000-4000-8000-000000000002","name":"Permiso","type":"n8n-nodes-base.switch","typeVersion":3.4,"position":[224,160]},{"parameters":{"chatId":"={{ $json.telegram_chat_id }}","text":"🔒 <b>Acceso restringido</b>\n\nSolo administración y gerencia pueden exportar gastos.","replyMarkup":"inlineKeyboard","inlineKeyboard":{"rows":[]},"additionalFields":{"appendAttribution":false,"parse_mode":"HTML"}},"id":"e06c0a2e-0000-4000-8000-000000000003","name":"Responder sin permiso","type":"n8n-nodes-base.telegram","typeVersion":1.2,"position":[448,272],"webhookId":"e06c0a2e-0000-4000-8000-0000000000f0","credentials":{"telegramApi":{"id":"YPgCfnQDmZ3qwb8E","name":"Telegram account"}}},{"parameters":{"mode":"expression","output":"={{ !$json.callback_data || $json.callback_data === 'exp:start' ? 0 : String($json.callback_data).startsWith('exp:fmt:') ? 1 : String($json.callback_data).startsWith('exp:range:') ? 2 : 3 }}","numberOutputs":4},"id":"e06c0a2e-0000-4000-8000-000000000004","name":"Paso","type":"n8n-nodes-base.switch","typeVersion":3.4,"position":[448,16]},{"parameters":{"chatId":"={{ $json.telegram_chat_id }}","text":"📤 <b>Exportar gastos</b>\n\n¿En qué formato quieres el archivo?\n\n• <b>Excel</b>: recomendado\n• <b>CSV</b>: para integraciones","replyMarkup":"inlineKeyboard","inlineKeyboard":{"rows":[{"row":{"buttons":[{"text":"📊 Excel","additionalFields":{"callback_data":"exp:fmt:xlsx"}},{"text":"📄 CSV","additionalFields":{"callback_data":"exp:fmt:csv"}}]}},{"row":{"buttons":[{"text":"🏠 Menú","additionalFields":{"callback_data":"cmd:start"}}]}}]},"additionalFields":{"appendAttribution":false,"parse_mode":"HTML"}},"id":"e06c0a2e-0000-4000-8000-000000000005","name":"Menu formato","type":"n8n-nodes-base.telegram","typeVersion":1.2,"position":[672,-240],"webhookId":"e06c0a2e-0000-4000-8000-0000000000f0","credentials":{"telegramApi":{"id":"YPgCfnQDmZ3qwb8E","name":"Telegram account"}}},{"parameters":{"chatId":"={{ $json.telegram_chat_id }}","text":"📅 <b>Rango de fechas</b>\n\nPor defecto: <b>últimos 30 días</b>.","replyMarkup":"inlineKeyboard","inlineKeyboard":{"rows":[{"row":{"buttons":[{"text":"📅 Últimos 30 días","additionalFields":{"callback_data":"={{ 'exp:range:' + $json.callback_data.split(':')[2] + ':30d' }}"}}]}},{"row":{"buttons":[{"text":"🗂️ Toda la tabla","additionalFields":{"callback_data":"={{ 'exp:range:' + $json.callback_data.split(':')[2] + ':all' }}"}}]}},{"row":{"buttons":[{"text":"⬅️ Volver","additionalFields":{"callback_data":"exp:start"}}]}}]},"additionalFields":{"appendAttribution":false,"parse_mode":"HTML"}},"id":"e06c0a2e-0000-4000-8000-000000000006","name":"Menu rango","type":"n8n-nodes-base.telegram","typeVersion":1.2,"position":[672,-48],"webhookId":"e06c0a2e-0000-4000-8000-0000000000f0","credentials":{"telegramApi":{"id":"YPgCfnQDmZ3qwb8E","name":"Telegram account"}}},{"parameters":{"jsCode":"const base = $('Cuando se ejecuta').first().json;\nconst cb = String(base.callback_data || '').split(':');\nconst formato = cb[2] === 'csv' ? 'csv' : 'xlsx';\nconst rango = cb[3] === 'all' ? 'all' : '30d';\nreturn [{ json: { ...base, formato, rango, proyecto: 'all' } }];"},"id":"e06c0a2e-0000-4000-8000-00000000000a","name":"Preparar filtros","type":"n8n-nodes-base.code","typeVersion":2,"position":[672,336]},{"parameters":{"operation":"executeQuery","query":"SELECT g.id,\n       g.fecha_gasto,\n       c.nombre AS cliente,\n       p.nombre AS proyecto,\n       cat.nombre AS categoria,\n       pr.nombre AS proveedor,\n       g.descripcion,\n       mp.nombre AS medio_pago,\n       g.monto_total,\n       u.nombre AS registrado_por,\n       g.origen,\n       g.registrado_en\nFROM gastos g\nJOIN proyectos p ON p.id = g.proyecto_id\nJOIN clientes c ON c.id = p.cliente_id\nJOIN usuarios u ON u.id = g.usuario_id\nLEFT JOIN categorias cat ON cat.id = g.categoria_id\nLEFT JOIN proveedores pr ON pr.id = g.proveedor_id\nLEFT JOIN medios_pago mp ON mp.id = g.medio_pago_id\nWHERE g.estado = 'confirmado'\n  AND ($1::text = 'all' OR g.proyecto_id::text = $1::text)\n  AND ($2::text = 'all' OR g.fecha_gasto >= (now() AT TIME ZONE 'America/Santiago')::date - 30)\nORDER BY g.fecha_gasto DESC, g.id DESC;","options":{"queryReplacement":"={{ [ $json.proyecto, $json.rango ] }}"}},"id":"e06c0a2e-0000-4000-8000-00000000000b","name":"Gastos","type":"n8n-nodes-base.postgres","typeVersion":2.7,"executeOnce":true,"alwaysOutputData":true,"position":[896,336],"credentials":{"postgres":{"id":"ufn1vDeGKOcqMtep","name":"Postgres account"}}},{"parameters":{"mode":"expression","numberOutputs":2,"output":"={{ $json.id ? 0 : 1 }}"},"id":"e06c0a2e-0000-4000-8000-00000000000c","name":"¿Hay datos?","type":"n8n-nodes-base.switch","typeVersion":3.4,"position":[1120,336]},{"parameters":{"chatId":"={{ $('Cuando se ejecuta').first().json.telegram_chat_id }}","text":"📭 <b>Sin gastos</b>\n\nNo hay gastos confirmados para esos filtros.","replyMarkup":"inlineKeyboard","inlineKeyboard":{"rows":[{"row":{"buttons":[{"text":"🔁 Elegir otro rango","additionalFields":{"callback_data":"exp:start"}}]}}]},"additionalFields":{"appendAttribution":false,"parse_mode":"HTML"}},"id":"e06c0a2e-0000-4000-8000-00000000000d","name":"Responder sin datos","type":"n8n-nodes-base.telegram","typeVersion":1.2,"position":[1344,448],"webhookId":"e06c0a2e-0000-4000-8000-0000000000f0","credentials":{"telegramApi":{"id":"YPgCfnQDmZ3qwb8E","name":"Telegram account"}}},{"parameters":{"jsCode":"const rows = $input.all().map(i => i.json).filter(r => r && r.id);\nconst fecha = (f) => {\n  const s = String(f || '').slice(0, 10);\n  return s ? s.split('-').reverse().join('-') : '';\n};\nreturn rows.map(r => ({\n  json: {\n    'ID': r.id,\n    'Fecha': fecha(r.fecha_gasto),\n    'Cliente': r.cliente || '',\n    'Proyecto': r.proyecto || '',\n    'Categoría': r.categoria || '',\n    'Proveedor': r.proveedor || '',\n    'Descripción': r.descripcion || '',\n    'Medio de pago': r.medio_pago || '',\n    'Monto': Number(r.monto_total) || 0,\n    'Registrado por': r.registrado_por || '',\n    'Origen': r.origen || ''\n  }\n}));"},"id":"e06c0a2e-0000-4000-8000-00000000000e","name":"Preparar filas","type":"n8n-nodes-base.code","typeVersion":2,"position":[1344,256]},{"parameters":{"mode":"expression","numberOutputs":2,"output":"={{ $('Preparar filtros').first().json.formato === 'csv' ? 1 : 0 }}"},"id":"e06c0a2e-0000-4000-8000-00000000000f","name":"Formato","type":"n8n-nodes-base.switch","typeVersion":3.4,"position":[1568,256]},{"parameters":{"operation":"toFile","fileFormat":"xlsx","options":{"fileName":"={{ 'gastos_' + $now.toFormat('yyyyMMdd_HHmm') + '.xlsx' }}","headerRow":true,"sheetName":"Gastos"}},"id":"e06c0a2e-0000-4000-8000-000000000010","name":"Crear Excel","type":"n8n-nodes-base.spreadsheetFile","typeVersion":2,"position":[1792,160]},{"parameters":{"operation":"toFile","fileFormat":"csv","options":{"fileName":"={{ 'gastos_' + $now.toFormat('yyyyMMdd_HHmm') + '.csv' }}","headerRow":true}},"id":"e06c0a2e-0000-4000-8000-000000000011","name":"Crear CSV","type":"n8n-nodes-base.spreadsheetFile","typeVersion":2,"position":[1792,352]},{"parameters":{"operation":"sendDocument","chatId":"={{ $('Cuando se ejecuta').first().json.telegram_chat_id }}","binaryData":true,"additionalFields":{"caption":"={{ 'Gastos exportados · ' + $('Preparar filtros').first().json.formato + ' · ' + $('Preparar filtros').first().json.rango }}"}},"id":"e06c0a2e-0000-4000-8000-000000000012","name":"Responder archivo","type":"n8n-nodes-base.telegram","typeVersion":1.2,"position":[2016,256],"webhookId":"e06c0a2e-0000-4000-8000-0000000000f2","credentials":{"telegramApi":{"id":"YPgCfnQDmZ3qwb8E","name":"Telegram account"}}}],"connections":{"Cuando se ejecuta":{"main":[[{"node":"Permiso","type":"main","index":0}]]},"Permiso":{"main":[[{"node":"Paso","type":"main","index":0}],[{"node":"Responder sin permiso","type":"main","index":0}]]},"Paso":{"main":[[{"node":"Menu formato","type":"main","index":0}],[{"node":"Menu rango","type":"main","index":0}],[{"node":"Preparar filtros","type":"main","index":0}],[{"node":"Preparar filtros","type":"main","index":0}]]},"Menu formato":{"main":[[]]},"Menu rango":{"main":[[]]},"Preparar filtros":{"main":[[{"node":"Gastos","type":"main","index":0}]]},"Gastos":{"main":[[{"node":"¿Hay datos?","type":"main","index":0}]]},"¿Hay datos?":{"main":[[{"node":"Preparar filas","type":"main","index":0}],[{"node":"Responder sin datos","type":"main","index":0}]]},"Preparar filas":{"main":[[{"node":"Formato","type":"main","index":0}]]},"Formato":{"main":[[{"node":"Crear Excel","type":"main","index":0}],[{"node":"Crear CSV","type":"main","index":0}]]},"Crear Excel":{"main":[[{"node":"Responder archivo","type":"main","index":0}]]},"Crear CSV":{"main":[[{"node":"Responder archivo","type":"main","index":0}]]}},"settings":{"executionOrder":"v1","binaryMode":"separate"},"staticData":null,"meta":{},"nodeGroups":[],"pinData":{},"versionId":"195566a8-2104-4d16-8340-a151a46a056a","activeVersionId":"195566a8-2104-4d16-8340-a151a46a056a","versionCounter":2,"triggerCount":0,"sourceWorkflowId":null,"tags":[],"shared":[{"updatedAt":"2026-11-12T00:39:12.172Z","createdAt":"2026-11-12T00:39:12.172Z","role":"workflow:owner","workflowId":"e06c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e70","projectId":"ZlvxrIvP3V3KROE9","project":{"updatedAt":"2026-09-22T23:22:18.851Z","createdAt":"2026-09-22T23:11:48.748Z","id":"ZlvxrIvP3V3KROE9","name":"CARLOS ANDRES TAPIA PAREDES <tapiacarlostapiaxd@hotmail.com>","type":"personal","icon":null,"description":null,"customTelemetryTags":[],"creatorId":"f30d85d5-80e7-4017-9021-2cf07e99747a"}}],"versionMetadata":{"name":null,"description":null}}
+{
+  "updatedAt": "2026-11-12T02:02:03.000Z",
+  "createdAt": "2026-11-12T00:39:12.164Z",
+  "id": "e06c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e70",
+  "name": "[MYRA] 06 · Exportaciones",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "e06c0a2e-0000-4000-8000-000000000001",
+      "name": "Cuando se ejecuta",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ ['administrador','gerencia'].includes(String($json.usuario_rol || '').toLowerCase()) ? 0 : 1 }}"
+      },
+      "id": "e06c0a2e-0000-4000-8000-000000000002",
+      "name": "Permiso",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.telegram_chat_id }}",
+        "text": "🔒 <b>Acceso restringido</b>\n\nSolo administración y gerencia pueden exportar gastos.",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": []
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "e06c0a2e-0000-4000-8000-000000000003",
+      "name": "Responder sin permiso",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        272
+      ],
+      "webhookId": "e06c0a2e-0000-4000-8000-0000000000f0",
+      "credentials": {
+        "telegramApi": {
+          "id": "YPgCfnQDmZ3qwb8E",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "output": "={{ !$json.callback_data || $json.callback_data === 'exp:start' ? 0 : String($json.callback_data).startsWith('exp:fmt:') ? 1 : String($json.callback_data).startsWith('exp:range:') ? 2 : 3 }}",
+        "numberOutputs": 4
+      },
+      "id": "e06c0a2e-0000-4000-8000-000000000004",
+      "name": "Paso",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.telegram_chat_id }}",
+        "text": "📤 <b>Exportar gastos</b>\n\n¿En qué formato quieres el archivo?\n\n• <b>Excel</b>: recomendado\n• <b>CSV</b>: para integraciones",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "📊 Excel",
+                    "additionalFields": {
+                      "callback_data": "exp:fmt:xlsx"
+                    }
+                  },
+                  {
+                    "text": "📄 CSV",
+                    "additionalFields": {
+                      "callback_data": "exp:fmt:csv"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🏠 Menú",
+                    "additionalFields": {
+                      "callback_data": "cmd:start"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "e06c0a2e-0000-4000-8000-000000000005",
+      "name": "Menu formato",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        -240
+      ],
+      "webhookId": "e06c0a2e-0000-4000-8000-0000000000f0",
+      "credentials": {
+        "telegramApi": {
+          "id": "YPgCfnQDmZ3qwb8E",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.telegram_chat_id }}",
+        "text": "📅 <b>Rango de fechas</b>\n\nPor defecto: <b>últimos 30 días</b>.",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "📅 Últimos 30 días",
+                    "additionalFields": {
+                      "callback_data": "={{ 'exp:range:' + $json.callback_data.split(':')[2] + ':30d' }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🗂️ Toda la tabla",
+                    "additionalFields": {
+                      "callback_data": "={{ 'exp:range:' + $json.callback_data.split(':')[2] + ':all' }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "⬅️ Volver",
+                    "additionalFields": {
+                      "callback_data": "exp:start"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "e06c0a2e-0000-4000-8000-000000000006",
+      "name": "Menu rango",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        -48
+      ],
+      "webhookId": "e06c0a2e-0000-4000-8000-0000000000f0",
+      "credentials": {
+        "telegramApi": {
+          "id": "YPgCfnQDmZ3qwb8E",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Cuando se ejecuta').first().json;\nconst cb = String(base.callback_data || '').split(':');\nconst formato = cb[2] === 'csv' ? 'csv' : 'xlsx';\nconst rango = cb[3] === 'all' ? 'all' : '30d';\nreturn [{ json: { ...base, formato, rango, proyecto: 'all' } }];"
+      },
+      "id": "e06c0a2e-0000-4000-8000-00000000000a",
+      "name": "Preparar filtros",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT g.id,\n       g.fecha_gasto,\n       c.nombre AS cliente,\n       p.nombre AS proyecto,\n       cat.nombre AS categoria,\n       pr.nombre AS proveedor,\n       g.descripcion,\n       mp.nombre AS medio_pago,\n       g.monto_total,\n       u.nombre AS registrado_por,\n       g.origen,\n       g.registrado_en\nFROM gastos g\nJOIN proyectos p ON p.id = g.proyecto_id\nJOIN clientes c ON c.id = p.cliente_id\nJOIN usuarios u ON u.id = g.usuario_id\nLEFT JOIN categorias cat ON cat.id = g.categoria_id\nLEFT JOIN proveedores pr ON pr.id = g.proveedor_id\nLEFT JOIN medios_pago mp ON mp.id = g.medio_pago_id\nWHERE g.estado = 'confirmado'\n  AND ($1::text = 'all' OR g.proyecto_id::text = $1::text)\n  AND ($2::text = 'all' OR g.fecha_gasto >= (now() AT TIME ZONE 'America/Santiago')::date - 30)\nORDER BY g.fecha_gasto DESC, g.id DESC;",
+        "options": {
+          "queryReplacement": "={{ [ $json.proyecto, $json.rango ] }}"
+        }
+      },
+      "id": "e06c0a2e-0000-4000-8000-00000000000b",
+      "name": "Gastos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "position": [
+        896,
+        336
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ufn1vDeGKOcqMtep",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ $json.id ? 0 : 1 }}"
+      },
+      "id": "e06c0a2e-0000-4000-8000-00000000000c",
+      "name": "¿Hay datos?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Cuando se ejecuta').first().json.telegram_chat_id }}",
+        "text": "📭 <b>Sin gastos</b>\n\nNo hay gastos confirmados para esos filtros.",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🔁 Elegir otro rango",
+                    "additionalFields": {
+                      "callback_data": "exp:start"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "e06c0a2e-0000-4000-8000-00000000000d",
+      "name": "Responder sin datos",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1344,
+        448
+      ],
+      "webhookId": "e06c0a2e-0000-4000-8000-0000000000f0",
+      "credentials": {
+        "telegramApi": {
+          "id": "YPgCfnQDmZ3qwb8E",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(r => r && r.id);\nconst fecha = (f) => {\n  const s = String(f || '').slice(0, 10);\n  return s ? s.split('-').reverse().join('-') : '';\n};\nreturn rows.map(r => ({\n  json: {\n    'ID': r.id,\n    'Fecha': fecha(r.fecha_gasto),\n    'Cliente': r.cliente || '',\n    'Proyecto': r.proyecto || '',\n    'Categoría': r.categoria || '',\n    'Proveedor': r.proveedor || '',\n    'Descripción': r.descripcion || '',\n    'Medio de pago': r.medio_pago || '',\n    'Monto': Number(r.monto_total) || 0,\n    'Registrado por': r.registrado_por || '',\n    'Origen': r.origen || ''\n  }\n}));"
+      },
+      "id": "e06c0a2e-0000-4000-8000-00000000000e",
+      "name": "Preparar filas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ $('Preparar filtros').first().json.formato === 'csv' ? 1 : 0 }}"
+      },
+      "id": "e06c0a2e-0000-4000-8000-00000000000f",
+      "name": "Formato",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toFile",
+        "fileFormat": "csv",
+        "options": {
+          "fileName": "={{ 'gastos_' + $now.toFormat('yyyyMMdd_HHmm') + '.csv' }}",
+          "headerRow": true
+        }
+      },
+      "id": "e06c0a2e-0000-4000-8000-000000000011",
+      "name": "Crear CSV",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $('Cuando se ejecuta').first().json.telegram_chat_id }}",
+        "binaryData": true,
+        "additionalFields": {
+          "caption": "={{ 'Gastos exportados · ' + $('Preparar filtros').first().json.formato + ' · ' + $('Preparar filtros').first().json.rango }}"
+        }
+      },
+      "id": "e06c0a2e-0000-4000-8000-000000000012",
+      "name": "Responder archivo",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2016,
+        256
+      ],
+      "webhookId": "e06c0a2e-0000-4000-8000-0000000000f2",
+      "credentials": {
+        "telegramApi": {
+          "id": "YPgCfnQDmZ3qwb8E",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(r => r && r.ID);\n\nconst meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];\nconst esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nconst colName = (n) => {\n  let s = '';\n  while (n > 0) {\n    const m = (n - 1) % 26;\n    s = String.fromCharCode(65 + m) + s;\n    n = Math.floor((n - 1) / 26);\n  }\n  return s;\n};\nconst dateParts = (value) => {\n  const p = String(value || '').split('-');\n  if (p.length !== 3) return null;\n  const d = Number(p[0]), m = Number(p[1]), y = Number(p[2]);\n  if (!d || !m || !y) return null;\n  return { d, m, y };\n};\nconst excelSerial = (parts) => {\n  const ms = Date.UTC(parts.y, parts.m - 1, parts.d) - Date.UTC(1899, 11, 30);\n  return Math.floor(ms / 86400000);\n};\nconst header = [\n  ['Glosa', 1], ['Periodo', 1], ['Fecha', 2], ['Monto', 1], ['Encargado', 1],\n  ['Cliente', 1], ['Proyecto', 1], ['Categoria', 1], ['Sub Cat', 1],\n  ['adeudado', 1], ['Factura', 1], ['Modo de pago', 1], ['Detalle', 1],\n  ['Vertedero', 1], ['Empresa', 1], ['OC', 1], ['Inputador', 1],\n  ['Traspasado', 1], ['NOTA 1', 2]\n];\nconst widths = [9, 9, 12, 13, 13, 14, 15, 13, 18, 12, 11, 15, 24, 13, 17, 8, 14, 14, 16];\nconst ref = (r, c) => colName(c) + r;\nconst textCell = (r, c, value, style = 3) =>\n  `<c r=\"${ref(r,c)}\" s=\"${style}\" t=\"inlineStr\"><is><t xml:space=\"preserve\">${esc(value)}</t></is></c>`;\nconst numberCell = (r, c, value, style = 4) =>\n  `<c r=\"${ref(r,c)}\" s=\"${style}\"><v>${Number(value) || 0}</v></c>`;\n\nconst headerXml = header.map(([label, style], i) => textCell(1, i + 1, label, style)).join('');\nconst bodyXml = rows.map((row, idx) => {\n  const rn = idx + 2;\n  const p = dateParts(row.Fecha);\n  const periodo = p ? `${meses[p.m - 1]}-${String(p.y).slice(-2)}` : '';\n  const fecha = p ? `<c r=\"${ref(rn,3)}\" s=\"5\"><v>${excelSerial(p)}</v></c>` : textCell(rn, 3, '', 3);\n  return `<row r=\"${rn}\" ht=\"19\" customHeight=\"1\">` + [\n    textCell(rn, 1, row.ID),\n    textCell(rn, 2, periodo),\n    fecha,\n    numberCell(rn, 4, row.Monto),\n    textCell(rn, 5, row['Registrado por']),\n    textCell(rn, 6, row.Cliente),\n    textCell(rn, 7, row.Proyecto),\n    textCell(rn, 8, row['Categoría']),\n    textCell(rn, 9, ''),\n    textCell(rn, 10, 'N/A'),\n    textCell(rn, 11, 'N/A'),\n    textCell(rn, 12, row['Medio de pago']),\n    textCell(rn, 13, row.Descripción),\n    textCell(rn, 14, 'N/A'),\n    textCell(rn, 15, row.Proveedor),\n    textCell(rn, 16, 'N/A'),\n    textCell(rn, 17, row['Registrado por']),\n    textCell(rn, 18, 'N/A'),\n    textCell(rn, 19, '')\n  ].join('') + '</row>';\n}).join('');\n\nconst colsXml = widths.map((w, i) => `<col min=\"${i + 1}\" max=\"${i + 1}\" width=\"${w}\" customWidth=\"1\"/>`).join('');\nconst lastRef = ref(rows.length + 1, header.length);\nconst sheet = `<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">\n<dimension ref=\"A1:${lastRef}\"/>\n<sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews>\n<sheetFormatPr defaultRowHeight=\"15\"/>\n<cols>${colsXml}</cols>\n<sheetData>\n<row r=\"1\" ht=\"30\" customHeight=\"1\">${headerXml}</row>\n${bodyXml}\n</sheetData>\n<autoFilter ref=\"A1:${lastRef}\"/>\n</worksheet>`;\n\nconst styles = `<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\n<numFmts count=\"2\"><numFmt numFmtId=\"164\" formatCode=\"$ #,##0\"/><numFmt numFmtId=\"165\" formatCode=\"d/m/yyyy\"/></numFmts>\n<fonts count=\"3\"><font><sz val=\"10\"/><name val=\"Calibri\"/></font><font><b/><sz val=\"10\"/><color rgb=\"FFFFFFFF\"/><name val=\"Calibri\"/></font><font><b/><sz val=\"10\"/><color rgb=\"FF000000\"/><name val=\"Calibri\"/></font></fonts>\n<fills count=\"4\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF1F4E78\"/><bgColor indexed=\"64\"/></patternFill></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFF4B183\"/><bgColor indexed=\"64\"/></patternFill></fill></fills>\n<borders count=\"2\"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style=\"thin\"><color rgb=\"FFD9E2F3\"/></left><right style=\"thin\"><color rgb=\"FFD9E2F3\"/></right><top style=\"thin\"><color rgb=\"FFD9E2F3\"/></top><bottom style=\"thin\"><color rgb=\"FFD9E2F3\"/></bottom><diagonal/></border></borders>\n<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>\n<cellXfs count=\"6\">\n<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>\n<xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/></xf>\n<xf numFmtId=\"0\" fontId=\"2\" fillId=\"3\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/></xf>\n<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyBorder=\"1\" applyAlignment=\"1\"><alignment vertical=\"center\" wrapText=\"1\"/></xf>\n<xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf>\n<xf numFmtId=\"165\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf>\n</cellXfs>\n<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles>\n</styleSheet>`;\n\nconst workbook = `<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><sheets><sheet name=\"Gastos\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>`;\n\nconst workbookRels = `<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet1.xml\"/><Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/></Relationships>`;\n\nconst contentTypes = `<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/><Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/><Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/></Types>`;\n\nconst rootRels = `<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>`;\n\nfunction crc32(buf) {\n  let c = 0xffffffff;\n  for (let i = 0; i < buf.length; i++) {\n    c ^= buf[i];\n    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));\n  }\n  return (c ^ 0xffffffff) >>> 0;\n}\nfunction u16(n) { const b = Buffer.alloc(2); b.writeUInt16LE(n >>> 0); return b; }\nfunction u32(n) { const b = Buffer.alloc(4); b.writeUInt32LE(n >>> 0); return b; }\nfunction zip(files) {\n  const entries = Object.entries(files).map(([name, text]) => ({ name, data: Buffer.from(text, 'utf8') }));\n  const locals = [], centrals = [];\n  let offset = 0;\n  const dosTime = 0, dosDate = 0x21;\n  for (const e of entries) {\n    const name = Buffer.from(e.name, 'utf8');\n    const crc = crc32(e.data);\n    const local = Buffer.concat([\n      u32(0x04034b50), u16(20), u16(0), u16(0), u16(dosTime), u16(dosDate),\n      u32(crc), u32(e.data.length), u32(e.data.length), u16(name.length), u16(0), name, e.data\n    ]);\n    locals.push(local);\n    centrals.push(Buffer.concat([\n      u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(dosTime), u16(dosDate),\n      u32(crc), u32(e.data.length), u32(e.data.length), u16(name.length), u16(0), u16(0), u16(0), u16(0),\n      u32(0), u32(offset), name\n    ]));\n    offset += local.length;\n  }\n  const central = Buffer.concat(centrals);\n  const eocd = Buffer.concat([u32(0x06054b50), u16(0), u16(0), u16(entries.length), u16(entries.length), u32(central.length), u32(offset), u16(0)]);\n  return Buffer.concat([...locals, central, eocd]);\n}\n\nconst files = {\n  '[Content_Types].xml': contentTypes,\n  '_rels/.rels': rootRels,\n  'xl/workbook.xml': workbook,\n  'xl/_rels/workbook.xml.rels': workbookRels,\n  'xl/styles.xml': styles,\n  'xl/worksheets/sheet1.xml': sheet\n};\nconst zipBuffer = zip(files);\nreturn [{ json: { data: zipBuffer.toString('base64') } }];\n",
+        "mode": "runOnceForAllItems"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        160
+      ],
+      "id": "8ab116f6-ad48-41e2-b8fa-9aa3ee248e66",
+      "name": "Crear Excel XML"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "={{ 'gastos_' + $now.toFormat('yyyyMMdd_HHmm') + '.xlsx' }}",
+          "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.0,
+      "position": [
+        2016,
+        160
+      ],
+      "id": "4030e8c3-1ec0-4b03-861f-849fdc07b678",
+      "name": "Convertir Excel"
+    }
+  ],
+  "connections": {
+    "Cuando se ejecuta": {
+      "main": [
+        [
+          {
+            "node": "Permiso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Permiso": {
+      "main": [
+        [
+          {
+            "node": "Paso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder sin permiso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paso": {
+      "main": [
+        [
+          {
+            "node": "Menu formato",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Menu rango",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar filtros",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar filtros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Menu formato": {
+      "main": [
+        []
+      ]
+    },
+    "Menu rango": {
+      "main": [
+        []
+      ]
+    },
+    "Preparar filtros": {
+      "main": [
+        [
+          {
+            "node": "Gastos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gastos": {
+      "main": [
+        [
+          {
+            "node": "¿Hay datos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay datos?": {
+      "main": [
+        [
+          {
+            "node": "Preparar filas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder sin datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar filas": {
+      "main": [
+        [
+          {
+            "node": "Formato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formato": {
+      "main": [
+        [
+          {
+            "node": "Crear Excel XML",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear CSV": {
+      "main": [
+        [
+          {
+            "node": "Responder archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear Excel XML": {
+      "main": [
+        [
+          {
+            "node": "Convertir Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convertir Excel": {
+      "main": [
+        [
+          {
+            "node": "Responder archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {},
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "195566a8-2104-4d16-8340-a151a46a056a",
+  "activeVersionId": "195566a8-2104-4d16-8340-a151a46a056a",
+  "versionCounter": 2,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-12T00:39:12.172Z",
+      "createdAt": "2026-11-12T00:39:12.172Z",
+      "role": "workflow:owner",
+      "workflowId": "e06c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e70",
+      "projectId": "ZlvxrIvP3V3KROE9",
+      "project": {
+        "updatedAt": "2026-09-22T23:22:18.851Z",
+        "createdAt": "2026-09-22T23:11:48.748Z",
+        "id": "ZlvxrIvP3V3KROE9",
+        "name": "CARLOS ANDRES TAPIA PAREDES <tapiacarlostapiaxd@hotmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "f30d85d5-80e7-4017-9021-2cf07e99747a"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

@@ -242,6 +242,7 @@ credenciales locales y storage de ejecuciones; en Cloud no aplica.
 - [ ] Administración por audio: la transcripción llega a 07A y muestra el resumen.
 - [ ] Desactivar todos los proyectos de un cliente: pide confirmación y no toca los inactivos.
 - [ ] `/gastos` o `/exportar`: solo pregunta formato y rango; exporta todos los proyectos.
+- [ ] Excel: conserva las 19 columnas, colores, bordes, anchos y formato de fecha/monto.
 - [ ] Migración `006`: el índice único por usuario/mensaje está aplicado.
 - [ ] Invitación: genera enlace, vincula la cuenta y asigna `jefe_obra`.
 - [ ] `/usuarios`: lista, limpia invitaciones vencidas y permite cambiar rol, revocar y eliminar.

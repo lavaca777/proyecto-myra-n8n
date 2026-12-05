@@ -400,21 +400,32 @@ El flujo solo pregunta:
 1. Formato: Excel (`.xlsx`) o CSV.
 2. Rango: últimos 30 días o toda la tabla.
 
-No se pregunta por proyecto: **siempre exporta todos los proyectos**. El archivo
-incluye la columna Proyecto para filtrar en Excel. La consulta filtra gastos
-confirmados y el rango de fechas.
+No se pregunta por proyecto: **siempre exporta todos los proyectos**. La consulta
+filtra gastos confirmados y el rango de fechas.
 
-### Columnas del archivo
+### Columnas del Excel
 
-ID, Fecha, Cliente, Proyecto, Categoría, Proveedor, Descripción,
-Medio de pago, Monto, Registrado por y Origen.
+El Excel se genera como `.xlsx` con el formato fijo del cliente:
+
+`Glosa`, `Periodo`, `Fecha`, `Monto`, `Encargado`, `Cliente`, `Proyecto`,
+`Categoria`, `Sub Cat`, `adeudado`, `Factura`, `Modo de pago`, `Detalle`,
+`Vertedero`, `Empresa`, `OC`, `Inputador`, `Traspasado`, `NOTA 1`.
+
+- `Glosa` usa el ID del gasto.
+- `Periodo` se genera como `ene-26`, `feb-26`, etc.
+- `Fecha` se muestra como `d/m/aaaa`.
+- `Monto` es numérico, con formato de moneda CLP.
+- `Encargado` e `Inputador` usan el usuario que registró el gasto.
+- `Empresa` usa el proveedor.
+- Las columnas sin dato en el modelo actual quedan vacías o con `N/A`, sin alterar
+  el orden ni el formato.
+- Se mantienen colores de encabezado, bordes, anchos y panel congelado.
 
 ### Consideraciones
 
 - Los montos quedan como números para que Excel los sume.
-- Las fechas se muestran como `dd-mm-aaaa`.
 - Si no hay datos, se responde sin generar archivo.
-- El CSV se genera en UTF-8; Excel es el formato recomendado.
+- El CSV conserva el formato plano anterior; el Excel es el formato recomendado.
 - El rango de 30 días usa la fecha de `America/Santiago`.
 
 ---

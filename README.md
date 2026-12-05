@@ -192,7 +192,7 @@ producción n8n Cloud entrega una URL HTTPS fija.
 | 03 | Extracción | LLM + validación de los 5 campos + fuzzy match de proyecto |
 | 04 | Confirmación | Máquina de estados, correcciones y persistencia del gasto |
 | 05 | Comandos | `/start`, `/proyectos`, `/ultimos`, `/cancelar`, `/ayuda`; `/resumen`, `/exportar`/`/gastos` y `/maestras` solo admin/gerencia |
-| 06 | Exportaciones | Excel/CSV por rango de fechas; siempre exporta todos los proyectos |
+| 06 | Exportaciones | Excel `.xlsx` con formato fijo del cliente (19 columnas) o CSV; siempre exporta todos los proyectos |
 | 07 | Maestras | Orquestador de sesión, menú, callbacks y comandos de administración |
 | 07A | Interpretar operación | Prompt LLM, validación y borrador de la operación |
 | 07B | Ejecutar operación | Persistencia determinista de altas, ediciones y operaciones masivas |
