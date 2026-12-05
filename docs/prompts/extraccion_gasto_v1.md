@@ -25,10 +25,10 @@ REGLAS OBLIGATORIAS
    - "45.990" -> 45990
    - "cuarenta y cinco mil novecientos noventa" -> 45990
    - "mil quinientos" -> 1500
-4. La fecha debe ser ISO 8601 (YYYY-MM-DD).
-   - "hoy" y "ayer" ya vienen resueltos en el campo fecha_actual.
-   - Si dice "el viernes" o "la semana pasada", usa la fecha más probable cercana a
-     fecha_actual y baja la confianza.
+4. La fecha es obligatoria y debe ser ISO 8601 (YYYY-MM-DD).
+   - Usa `FECHA_ACTUAL` solo si el usuario dice "hoy".
+   - Si dice "ayer", calcula el día anterior.
+   - Si no se menciona una fecha, usa `null`; no asumas la fecha actual.
 5. El proyecto debe ser uno de los que aparecen en PROYECTOS. Puedes devolver el
    nombre oficial o el alias tal como lo dijo el usuario; el sistema hará el match.
    Si no se menciona ningún proyecto, usa null.
@@ -209,14 +209,14 @@ El LLM no es confiable al 100%. Después de parsear el JSON:
 
 1. **Monto**: si viene con puntos o como string, limpiar y convertir a entero.
    Rechazar `<= 0`.
-2. **Fecha**: si es `null`, usar la fecha actual; si es futura, marcarla para revisión.
+2. **Fecha**: si es `null`, dejarla faltante y preguntar; no completar con la fecha actual. Si es futura, rechazarla.
 3. **Proyecto**: fuzzy match contra `proyectos` y `proyecto_alias`; aplicar umbrales.
 4. **Medio de pago**: comparar contra el catálogo (normalizado); si no hay match, `null`.
 5. **Proveedor**: normalizar (minúsculas, sin tildes, sin espacios extra) para el upsert.
 6. **Confianza**: si `confianza.proyecto < 0.55`, no asignar automáticamente.
 7. **Validación final**: si falta cualquiera de los 5 campos, `estado='falta_dato'` y
-   preguntar solo por el primero faltante (prioridad: proyecto > monto > fecha >
-   proveedor > medio de pago).
+   preguntar por todos los faltantes en un solo mensaje (orden: proyecto > monto >
+   fecha > proveedor > medio de pago).
 
 ## Métricas
 

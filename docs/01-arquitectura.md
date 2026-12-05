@@ -160,7 +160,7 @@ cliente o sobre todos los proyectos. El estado vive en `admin_pending` y expira 
 4. WF-03 carga maestras, arma el prompt y llama a Gemini
 5. Gemini devuelve JSON con los 5 campos + confianza
 6. WF-03 normaliza monto/fecha y hace fuzzy match del proyecto
-7. Si falta un campo -> estado falta_dato y pregunta puntual
+7. Si faltan campos -> estado falta_dato y una sola pregunta con todos los faltantes
 8. Si están los 5 -> estado pendiente_confirmacion + resumen con botones
 9. Usuario confirma
 10. WF-04 inserta proveedor (si es nuevo) y gasto; el comprobante queda pendiente para OCR

@@ -172,7 +172,7 @@ return [{
 
 **Tipo:** sub-workflow
 **Entrada:** `{ texto, tipo, telegram_message_id, telegram_file_id?, duracion_ms?, usuario, telegram_chat_id }`
-**Salida:** mensaje de confirmación o pregunta por el campo faltante.
+**Salida:** mensaje de confirmación o una sola pregunta con todos los campos faltantes.
 
 ### Nodos
 
@@ -192,7 +192,7 @@ return [{
 | 12 | `Resolver proyecto` | Code | Aplica reglas de confianza/ambigüedad |
 | 13 | `Decidir estado` / `Guardar borrador` | Code / Postgres | Define `estado` y `campo_pendiente`, y guarda el borrador |
 | 14 | `¿Faltan datos?` | Switch | Pregunta, saluda, rechaza no-gasto o pide confirmación |
-| 15 | `Enviar pregunta` / `Enviar confirmacion` | Telegram | Pregunta puntual o resumen con botones |
+| 15 | `Enviar pregunta` / `Enviar confirmacion` | Telegram | Pregunta con todos los faltantes o resumen con botones |
 | 16 | `Responder no gasto` / `Enviar saludo` | Telegram / Execute Workflow | Salidas auxiliares |
 | 17 | `Preguntar confirmacion pendiente` | Telegram | Recuerda confirmar el registro abierto |
 | 18 | `Ignorar duplicado` | NoOp | No vuelve a escribir un mensaje ya procesado |
@@ -236,11 +236,14 @@ Reglas de normalización:
 | Campo | Regla |
 |---|---|
 | `monto_total` | Entero CLP. "45 mil" → 45000; "45.990" → 45990; "cuarenta y cinco mil" → 45000 |
-| `fecha` | ISO `YYYY-MM-DD`. "hoy"/"ayer" se resuelven en el Code node, no en el LLM |
+| `fecha` | Obligatoria. ISO `YYYY-MM-DD`. "hoy"/"ayer" se resuelven en el Code node; si no se menciona, queda `null` y se pregunta |
 | `proveedor` | Texto limpio, sin "en"/"de". Se crea si no existe |
 | `medio_pago` | Debe coincidir con `medios_pago`; si no, se pregunta |
 | `categoria` | Solo si `usa_bot = TRUE`; si no, `null` |
 | `proyecto` | Debe existir en el catálogo o en alias; si no, se pregunta |
+
+Si faltan varios campos, `Decidir estado` genera **una sola pregunta** con la lista
+completa, para que el usuario pueda responder todo junto.
 
 ### Mensaje de confirmación
 
@@ -524,10 +527,11 @@ Límites: si falla el trigger de Telegram o la normalización inicial, todavía 
 | # | Caso | Resultado esperado |
 |---|---|---|
 | 1 | Texto con los 5 campos | Confirmación y gasto persistido |
-| 2 | Texto sin proyecto | Pregunta solo por el proyecto |
+| 2 | Texto con varios datos faltantes | Una sola pregunta con todos los faltantes |
 | 3 | "la obra de Peñuelas" | Fuzzy match correcto o pregunta si es ambiguo |
 | 4 | "45 mil" / "45.990" / "cuarenta y cinco mil" | `monto_total = 45000` / `45990` |
 | 5 | "hoy" / "ayer" | Fecha correcta en `America/Santiago` |
+| 5b | Texto sin fecha | Pregunta la fecha; no asume hoy |
 | 6 | Proveedor nuevo | Se crea en `proveedores` sin duplicar |
 | 7 | Doble clic en Confirmar | Un solo gasto; segundo mensaje "ya registrado" |
 | 8 | Usuario no autorizado | Rechazo sin tocar la IA |
