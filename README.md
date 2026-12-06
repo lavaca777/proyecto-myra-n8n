@@ -200,6 +200,8 @@ producción n8n Cloud entrega una URL HTTPS fija.
 | 10 | Onboarding | Vincula una cuenta nueva con un código de invitación |
 | 11 | Invitar usuario | Genera el enlace de invitación y el usuario pendiente |
 | 12 | Gestionar usuarios | Lista, cambia roles, revoca, re-invita y elimina usuarios |
+| 13 | Reportes | Menú de configuración de correo, estado y día de envío (solo admin) |
+| 14 | Enviar reporte | Correo programado con semana anterior, mes actual y Excel adjunto |
 
 El detalle de nodos y transiciones está en [`docs/02-flujos.md`](docs/02-flujos.md).
 
@@ -228,6 +230,7 @@ Migraciones actuales:
 | `004_admin_pending.sql` | Estado temporal para la administración de maestras |
 | `005_admin_modo.sql` | Modo administración para WF-07 |
 | `006_idempotencia_telegram.sql` | Índice único por usuario/mensaje de Telegram |
+| `007_reportes_config.sql` | Configuración de correo, estado y día del reporte |
 
 Consola SQL local:
 
@@ -397,5 +400,7 @@ está vacío. Usa `.\scripts\db-migrate.ps1`.
 - [x] WF-10 Onboarding y vinculación
 - [x] WF-11 Invitar usuario
 - [x] WF-12 Gestión de usuarios
+- [x] WF-13 Reportes (configuración de correo y día)
+- [x] WF-14 Envío de reporte semanal/mensual con Excel
 - [x] Manejo de errores de IA y de subworkflows con aviso al usuario
 - [ ] Despliegue en n8n Cloud + Supabase

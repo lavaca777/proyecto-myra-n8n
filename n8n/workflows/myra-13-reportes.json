@@ -1,0 +1,559 @@
+{
+  "id": "b13c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e13",
+  "name": "[MYRA] 13 · Reportes",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e13a0000-0000-4000-8000-000000000001",
+      "name": "Cuando se ejecuta"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT email, activo, dia_semana, hora\nFROM reportes_config\nWHERE id = 1;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e13a0000-0000-4000-8000-000000000002",
+      "name": "Leer configuración",
+      "credentials": {
+        "postgres": {
+          "id": "DddndwjEnI7KMH9I",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Cuando se ejecuta').first().json;\nconst cfg = $input.first().json || {};\nconst usuario = base.usuario || {};\nconst rol = String(usuario.rol || '').toLowerCase();\nconst cb = String(base.callback_data || '');\nconst texto = String(base.texto || '').trim();\nconst esAdmin = rol === 'administrador';\n\nlet accion = 'menu';\nlet email = null;\nlet dia = null;\n\nif (!esAdmin) accion = 'denegado';\nelse if (cb === 'cmd:reportes' || cb === 'rep:menu' || cb === 'rep:back' || texto === '/reportes') accion = 'menu';\nelse if (cb === 'rep:email') accion = 'pedir_email';\nelse if (cb === 'rep:active') accion = 'toggle';\nelse if (cb === 'rep:day') accion = 'menu_dias';\nelse if (/^rep:setday:[1-7]$/.test(cb)) {\n  accion = 'guardar_dia';\n  dia = Number(cb.split(':')[2]);\n} else if (/^\\/reportes_correo\\s+/i.test(texto)) {\n  email = texto.replace(/^\\/reportes_correo\\s+/i, '').trim();\n  const valido = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);\n  accion = valido ? 'guardar_email' : 'email_invalido';\n}\n\nreturn [{ json: { ...base, accion, email, dia, config: cfg } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "e13a0000-0000-4000-8000-000000000003",
+      "name": "Clasificar"
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 8,
+        "output": "={{ (function(){ const a = String($json.accion || 'menu'); const orden = ['menu','pedir_email','toggle','menu_dias','guardar_dia','guardar_email','denegado','email_invalido']; const i = orden.indexOf(a); return i >= 0 ? i : 0; })() }}"
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "e13a0000-0000-4000-8000-000000000004",
+      "name": "Ruta"
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $input.first().json || {};\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst dias = ['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];\nconst email = c.email || 'sin configurar';\nconst activo = c.activo ? 'activo' : 'inactivo';\nconst dia = dias[Number(c.dia_semana) - 1] || 'sin definir';\nconst hora = `${String(Number(c.hora) || 8).padStart(2,'0')}:00`;\nreturn [{ json: { text: `📈 <b>Reportes automáticos</b>\n\n<b>Correo:</b> ${esc(email)}\n<b>Estado:</b> ${activo}\n<b>Día de envío:</b> ${dia}\n<b>Hora:</b> ${hora}\n\nSemanal: semana anterior.\nMensual: mes actual + Excel adjunto.\n\nUsa los botones para configurar.` } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -320
+      ],
+      "id": "e13a0000-0000-4000-8000-000000000005",
+      "name": "Armar menú"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Cuando se ejecuta').first().json.telegram_chat_id }}",
+        "text": "={{ $json.text }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "📧 Configurar correo",
+                    "additionalFields": {
+                      "callback_data": "rep:email"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🔄 Activar/Desactivar",
+                    "additionalFields": {
+                      "callback_data": "rep:active"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "📅 Día de envío",
+                    "additionalFields": {
+                      "callback_data": "rep:day"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "⬅️ Volver al menú",
+                    "additionalFields": {
+                      "callback_data": "cmd:start"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        -320
+      ],
+      "id": "e13a0000-0000-4000-8000-000000000006",
+      "name": "Menú reportes",
+      "webhookId": "e13a0000-0000-4000-8000-000000000106",
+      "credentials": {
+        "telegramApi": {
+          "id": "uc8UvlYCV8azBPQJ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Cuando se ejecuta').first().json.telegram_chat_id }}",
+        "text": "Para cambiar el correo escribe:\n\n<b>/reportes_correo correo@empresa.cl</b>\n\nEjemplo:\n<code>/reportes_correo gerencia@myra.cl</code>",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "⬅️ Volver",
+                    "additionalFields": {
+                      "callback_data": "rep:menu"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        -64
+      ],
+      "id": "e13a0000-0000-4000-8000-000000000007",
+      "name": "Pedir correo",
+      "webhookId": "e13a0000-0000-4000-8000-000000000107",
+      "credentials": {
+        "telegramApi": {
+          "id": "uc8UvlYCV8azBPQJ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE reportes_config\nSET activo = CASE WHEN email IS NULL THEN FALSE ELSE NOT activo END,\n    actualizado_en = now(),\n    actualizado_por = $1\nWHERE id = 1\nRETURNING email, activo, dia_semana, hora;",
+        "options": {
+          "queryReplacement": "={{ [ $('Cuando se ejecuta').first().json.usuario.id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        896,
+        -64
+      ],
+      "id": "e13a0000-0000-4000-8000-000000000008",
+      "name": "Cambiar estado",
+      "credentials": {
+        "postgres": {
+          "id": "DddndwjEnI7KMH9I",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Cuando se ejecuta').first().json.telegram_chat_id }}",
+        "text": "Selecciona el día de envío:",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Lunes",
+                    "additionalFields": {
+                      "callback_data": "rep:setday:1"
+                    }
+                  },
+                  {
+                    "text": "Martes",
+                    "additionalFields": {
+                      "callback_data": "rep:setday:2"
+                    }
+                  },
+                  {
+                    "text": "Miércoles",
+                    "additionalFields": {
+                      "callback_data": "rep:setday:3"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Jueves",
+                    "additionalFields": {
+                      "callback_data": "rep:setday:4"
+                    }
+                  },
+                  {
+                    "text": "Viernes",
+                    "additionalFields": {
+                      "callback_data": "rep:setday:5"
+                    }
+                  },
+                  {
+                    "text": "Sábado",
+                    "additionalFields": {
+                      "callback_data": "rep:setday:6"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Domingo",
+                    "additionalFields": {
+                      "callback_data": "rep:setday:7"
+                    }
+                  },
+                  {
+                    "text": "⬅️ Volver",
+                    "additionalFields": {
+                      "callback_data": "rep:menu"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        160
+      ],
+      "id": "e13a0000-0000-4000-8000-000000000009",
+      "name": "Elegir día",
+      "webhookId": "e13a0000-0000-4000-8000-000000000109",
+      "credentials": {
+        "telegramApi": {
+          "id": "uc8UvlYCV8azBPQJ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE reportes_config\nSET dia_semana = $1,\n    actualizado_en = now(),\n    actualizado_por = $2\nWHERE id = 1\nRETURNING email, activo, dia_semana, hora;",
+        "options": {
+          "queryReplacement": "={{ [ $json.dia, $('Cuando se ejecuta').first().json.usuario.id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        896,
+        384
+      ],
+      "id": "e13a0000-0000-4000-8000-000000000010",
+      "name": "Guardar día",
+      "credentials": {
+        "postgres": {
+          "id": "DddndwjEnI7KMH9I",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE reportes_config\nSET email = $1,\n    actualizado_en = now(),\n    actualizado_por = $2\nWHERE id = 1\nRETURNING email, activo, dia_semana, hora;",
+        "options": {
+          "queryReplacement": "={{ [ $json.email, $('Cuando se ejecuta').first().json.usuario.id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        896,
+        600
+      ],
+      "id": "e13a0000-0000-4000-8000-000000000011",
+      "name": "Guardar correo",
+      "credentials": {
+        "postgres": {
+          "id": "DddndwjEnI7KMH9I",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Cuando se ejecuta').first().json.telegram_chat_id }}",
+        "text": "🔒 Solo los administradores pueden configurar reportes.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        816
+      ],
+      "id": "e13a0000-0000-4000-8000-000000000012",
+      "name": "Sin permiso",
+      "webhookId": "e13a0000-0000-4000-8000-000000000112",
+      "credentials": {
+        "telegramApi": {
+          "id": "uc8UvlYCV8azBPQJ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Cuando se ejecuta').first().json.telegram_chat_id }}",
+        "text": "Correo inválido. Escríbelo así:\n\n<code>/reportes_correo gerencia@myra.cl</code>",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        1032
+      ],
+      "id": "e13a0000-0000-4000-8000-000000000013",
+      "name": "Correo inválido",
+      "webhookId": "e13a0000-0000-4000-8000-000000000113",
+      "credentials": {
+        "telegramApi": {
+          "id": "uc8UvlYCV8azBPQJ",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Cuando se ejecuta": {
+      "main": [
+        [
+          {
+            "node": "Leer configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer configuración": {
+      "main": [
+        [
+          {
+            "node": "Clasificar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar": {
+      "main": [
+        [
+          {
+            "node": "Ruta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ruta": {
+      "main": [
+        [
+          {
+            "node": "Armar menú",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir correo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cambiar estado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Elegir día",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Guardar día",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Guardar correo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sin permiso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Correo inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar menú": {
+      "main": [
+        [
+          {
+            "node": "Menú reportes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cambiar estado": {
+      "main": [
+        [
+          {
+            "node": "Armar menú",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar día": {
+      "main": [
+        [
+          {
+            "node": "Armar menú",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar correo": {
+      "main": [
+        [
+          {
+            "node": "Armar menú",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "pinData": {},
+  "meta": {}
+}

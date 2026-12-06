@@ -1,5 +1,11 @@
 {
+  "updatedAt": "2026-11-23T14:20:16.000Z",
+  "createdAt": "2026-11-11T23:52:54.468Z",
+  "id": "f05c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e7f",
   "name": "[MYRA] 05 · Comandos",
+  "description": null,
+  "active": true,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -47,7 +53,7 @@
       ],
       "credentials": {
         "postgres": {
-          "id": "DddndwjEnI7KMH9I",
+          "id": "ufn1vDeGKOcqMtep",
           "name": "Postgres account"
         }
       }
@@ -70,7 +76,7 @@
       ],
       "credentials": {
         "postgres": {
-          "id": "DddndwjEnI7KMH9I",
+          "id": "ufn1vDeGKOcqMtep",
           "name": "Postgres account"
         }
       }
@@ -95,7 +101,7 @@
       ],
       "credentials": {
         "postgres": {
-          "id": "DddndwjEnI7KMH9I",
+          "id": "ufn1vDeGKOcqMtep",
           "name": "Postgres account"
         }
       }
@@ -120,7 +126,7 @@
       ],
       "credentials": {
         "postgres": {
-          "id": "DddndwjEnI7KMH9I",
+          "id": "ufn1vDeGKOcqMtep",
           "name": "Postgres account"
         }
       }
@@ -199,7 +205,7 @@
       "webhookId": "99999999-9999-4999-8999-999999999999",
       "credentials": {
         "telegramApi": {
-          "id": "uc8UvlYCV8azBPQJ",
+          "id": "YPgCfnQDmZ3qwb8E",
           "name": "Telegram account"
         }
       }
@@ -281,7 +287,7 @@
       "webhookId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
       "credentials": {
         "telegramApi": {
-          "id": "uc8UvlYCV8azBPQJ",
+          "id": "YPgCfnQDmZ3qwb8E",
           "name": "Telegram account"
         }
       },
@@ -291,7 +297,7 @@
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "A7GD1iMmeQECGpvT",
+          "value": "e06c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e70",
           "mode": "list",
           "cachedResultUrl": "/workflow/A7GD1iMmeQECGpvT",
           "cachedResultName": "[MYRA] 06 · Exportaciones"
@@ -492,6 +498,18 @@
                   }
                 ]
               }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "📈 Reportes",
+                    "additionalFields": {
+                      "callback_data": "cmd:reportes"
+                    }
+                  }
+                ]
+              }
             }
           ]
         },
@@ -510,7 +528,7 @@
       "webhookId": "11111111-6666-4777-8888-999999999999",
       "credentials": {
         "telegramApi": {
-          "id": "uc8UvlYCV8azBPQJ",
+          "id": "YPgCfnQDmZ3qwb8E",
           "name": "Telegram account"
         }
       },
@@ -582,6 +600,18 @@
                   }
                 ]
               }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "📈 Reportes",
+                    "additionalFields": {
+                      "callback_data": "cmd:reportes"
+                    }
+                  }
+                ]
+              }
             }
           ]
         },
@@ -601,7 +631,7 @@
       "webhookId": "11111111-4444-4555-8666-777777777777",
       "credentials": {
         "telegramApi": {
-          "id": "uc8UvlYCV8azBPQJ",
+          "id": "YPgCfnQDmZ3qwb8E",
           "name": "Telegram account"
         }
       }
@@ -610,7 +640,7 @@
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "Q1uFgoP9qoGfbXFE",
+          "value": "a07c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e70",
           "mode": "list",
           "cachedResultUrl": "/workflow/Q1uFgoP9qoGfbXFE",
           "cachedResultName": "[MYRA] 07 · Maestras"
@@ -748,13 +778,12 @@
       "webhookId": "f6628de7-c764-5fb5-964c-b7ec6a045d74",
       "credentials": {
         "telegramApi": {
-          "id": "uc8UvlYCV8azBPQJ",
+          "id": "YPgCfnQDmZ3qwb8E",
           "name": "Telegram account"
         }
       }
     }
   ],
-  "pinData": {},
   "connections": {
     "Cuando se ejecuta": {
       "main": [
@@ -979,16 +1008,44 @@
       ]
     }
   },
-  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "85f51434-e60f-480e-86e1-434e8c0e9d56",
+  "staticData": null,
   "meta": {
     "instanceId": "394c1237d24a05cc783acc75d441f3ba8bc544ff8a67a56a8dff14706c755ce2"
   },
   "nodeGroups": [],
-  "id": "xMeLHkpgaLaU0qI0",
-  "tags": []
+  "pinData": {},
+  "versionId": "4d64056c-841e-4f85-ba35-698969b526b1",
+  "activeVersionId": "4d64056c-841e-4f85-ba35-698969b526b1",
+  "versionCounter": 19,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-11T23:52:54.476Z",
+      "createdAt": "2026-11-11T23:52:54.476Z",
+      "role": "workflow:owner",
+      "workflowId": "f05c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e7f",
+      "projectId": "ZlvxrIvP3V3KROE9",
+      "project": {
+        "updatedAt": "2026-09-22T23:22:18.851Z",
+        "createdAt": "2026-09-22T23:11:48.748Z",
+        "id": "ZlvxrIvP3V3KROE9",
+        "name": "CARLOS ANDRES TAPIA PAREDES <tapiacarlostapiaxd@hotmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "f30d85d5-80e7-4017-9021-2cf07e99747a"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
 }

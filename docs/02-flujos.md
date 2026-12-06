@@ -536,6 +536,51 @@ Límites: si falla el trigger de Telegram o la normalización inicial, todavía 
 
 ---
 
+## WF-13 · Reportes
+
+**Estado:** implementado. Solo `administrador`.
+
+Menú dentro del bot para configurar el reporte automático:
+
+- correo destinatario,
+- activar/desactivar,
+- día de envío (lunes a domingo),
+- volver al menú principal.
+
+La configuración vive en `reportes_config` (una sola fila). El correo se configura
+con el comando:
+
+```text
+/reportes_correo gerencia@empresa.cl
+```
+
+El menú muestra correo, estado, día y hora. La hora queda fija en 08:00 por ahora.
+
+---
+
+## WF-14 · Enviar reporte
+
+**Estado:** implementado. Requiere credencial Gmail OAuth2 y la migración `007`.
+
+**Tipo:** workflow con `Schedule Trigger`
+**Destinatario:** el correo configurado en WF-13.
+
+1. Se ejecuta todos los días a las 08:00, zona `America/Santiago`.
+2. Solo continúa si:
+   - el reporte está activo,
+   - hay correo configurado,
+   - el día actual coincide con `dia_semana`,
+   - no se envió ya ese día.
+3. Calcula:
+   - semana anterior (lunes a domingo),
+   - mes actual desde el día 1 hasta hoy.
+4. Envía un único correo HTML con ambos consolidados por obra.
+5. Adjunta un Excel `.xlsx` con el detalle del mes actual, usando el formato fijo del
+   cliente.
+6. Al enviar, actualiza `ultimo_envio_en`.
+
+---
+
 ## Plan de pruebas
 
 | # | Caso | Resultado esperado |
@@ -565,6 +610,8 @@ Límites: si falla el trigger de Telegram o la normalización inicial, todavía 
 | 22 | Código vencido o reutilizado | No vincula y muestra error |
 | 23 | Gestión de usuario | Cambio de rol, revocación, re-invitación y borrado |
 | 24 | Heartbeat | `SELECT 1` exitoso en Supabase |
+| 25 | Reporte por correo | Llega al correo configurado con semana, mes y Excel |
+| 26 | Menú Reportes | Permite correo, activar/desactivar y día de envío |
 
 Criterios del charter a verificar:
 

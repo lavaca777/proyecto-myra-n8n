@@ -77,6 +77,7 @@ Los archivos viven en `db/migrations/` y se ejecutan en orden alfabético:
 | `004_admin_pending.sql` | Estado pendiente de administración de proyectos |
 | `005_admin_modo.sql` | Modo administración para WF-07 |
 | `006_idempotencia_telegram.sql` | Evita duplicados por reintentos de Telegram |
+| `007_reportes_config.sql` | Configuración de correo, estado y día del reporte |
 
 ### Supabase (producción)
 
@@ -91,6 +92,7 @@ cadena de conexión del proyecto:
 004_admin_pending.sql
 005_admin_modo.sql
 006_idempotencia_telegram.sql
+007_reportes_config.sql
 ```
 
 Verificar:

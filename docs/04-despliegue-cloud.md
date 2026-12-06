@@ -74,6 +74,7 @@ Supabase o con `psql` usando la cadena de conexión:
 004_admin_pending.sql
 005_admin_modo.sql
 006_idempotencia_telegram.sql
+007_reportes_config.sql
 ```
 
 Verificar que quedaron registrados:
@@ -121,8 +122,8 @@ No basta con que Supabase tenga el proyecto: hay que tener una copia recuperable
 ### 3.2 Importar workflows
 
 1. Importar los JSON de `n8n/workflows/` desde **Workflows → Import from File**.
-   Los archivos actuales son `myra-00` a `myra-12` (incluye 07A/07B, 09, 10, 11 y 12;
-   WF-08 fue eliminado).
+   Los archivos actuales son `myra-00` a `myra-14` (incluye 07A/07B, 09, 10, 11, 12,
+   13 y 14; WF-08 fue eliminado).
 2. Recrear las credenciales en n8n Cloud:
    - Telegram
    - Google Gemini
@@ -131,7 +132,7 @@ No basta con que Supabase tenga el proyecto: hay que tener una copia recuperable
 3. Asignar las credenciales nuevas a cada nodo. Los IDs de credenciales del entorno
    local **no** se importan.
 4. Publicar también los workflows: WF-00, WF-02, WF-03, WF-04, WF-05, WF-06,
-   WF-07, WF-07A, WF-07B, WF-09, WF-10, WF-11 y WF-12. En n8n Cloud se hace desde la UI.
+   WF-07, WF-07A, WF-07B, WF-09, WF-10, WF-11, WF-12, WF-13 y WF-14. En n8n Cloud se hace desde la UI.
 5. Activar WF-01 y verificar que el Telegram Trigger registre el webhook.
 
 Los IDs de workflows y credenciales de la instancia local no sirven en Cloud. Hay que
@@ -210,8 +211,9 @@ Reglas:
 3. Importar los workflows en n8n Cloud.
 4. Recrear credenciales y remapear IDs.
 5. Publicar WF-00, WF-02, WF-03, WF-04, WF-05, WF-06, WF-07, WF-07A, WF-07B,
-   WF-09, WF-10, WF-11 y WF-12.
-6. Activar el heartbeat WF-09.
+   WF-09, WF-10, WF-11, WF-12, WF-13 y WF-14.
+6. Activar el heartbeat WF-09 y el envío de reportes WF-14. Configurar el correo y
+   el día desde WF-13.
 7. Ejecutar las pruebas manuales.
 
 No copiar `n8n/data/` desde el PC a n8n Cloud. Esa carpeta contiene SQLite,
@@ -249,6 +251,8 @@ credenciales locales y storage de ejecuciones; en Cloud no aplica.
 - [ ] Error de Gemini: 3 reintentos y aviso solo al usuario.
 - [ ] Error de otro subworkflow: aviso solo al usuario, sin alertas a administradores.
 - [ ] Heartbeat: ejecución exitosa y sin pausa de Supabase.
+- [ ] Menú Reportes: configura correo, activa/desactiva y define el día.
+- [ ] Reporte por correo: llega con semana anterior, mes actual y Excel adjunto.
 
 ## 7. Operación
 

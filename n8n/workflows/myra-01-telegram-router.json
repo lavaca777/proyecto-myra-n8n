@@ -1,5 +1,11 @@
 {
+  "updatedAt": "2026-11-23T15:21:13.753Z",
+  "createdAt": "2026-10-31T00:00:00.000Z",
+  "id": "0af28059-7545-448c-9aa6-1dd7927e79a4",
   "name": "[MYRA] 01 · Telegram Router",
+  "description": null,
+  "active": true,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -14,13 +20,13 @@
       "type": "n8n-nodes-base.telegramTrigger",
       "typeVersion": 1.5,
       "position": [
-        80,
-        2896
+        64,
+        1392
       ],
       "webhookId": "850258c2-d49d-4d0d-9c1b-3c7648e3b7c3",
       "credentials": {
         "telegramApi": {
-          "id": "uc8UvlYCV8azBPQJ",
+          "id": "YPgCfnQDmZ3qwb8E",
           "name": "Telegram account"
         }
       }
@@ -34,8 +40,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        304,
-        2896
+        288,
+        1392
       ]
     },
     {
@@ -51,13 +57,13 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.7,
       "position": [
-        528,
-        2896
+        512,
+        1392
       ],
       "executeOnce": true,
       "credentials": {
         "postgres": {
-          "id": "DddndwjEnI7KMH9I",
+          "id": "ufn1vDeGKOcqMtep",
           "name": "Postgres account"
         }
       },
@@ -73,7 +79,7 @@
       "typeVersion": 2,
       "position": [
         752,
-        2896
+        1376
       ]
     },
     {
@@ -88,7 +94,7 @@
       "typeVersion": 3.4,
       "position": [
         976,
-        2896
+        1376
       ]
     },
     {
@@ -104,14 +110,14 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.7,
       "position": [
-        3520,
-        3664
+        1200,
+        672
       ],
       "executeOnce": true,
       "alwaysOutputData": true,
       "credentials": {
         "postgres": {
-          "id": "DddndwjEnI7KMH9I",
+          "id": "ufn1vDeGKOcqMtep",
           "name": "Postgres account"
         }
       },
@@ -126,23 +132,23 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3744,
-        3664
+        1424,
+        672
       ]
     },
     {
       "parameters": {
         "mode": "expression",
-        "numberOutputs": 3,
-        "output": "={{ (function(){ const j = $json; const cb = String(j.callback_data || ''); const t = String(j.texto || '').trim(); if (cb === 'admin_invitar' || t === '/invitar') return 0; if (t === '/usuarios' || /^\\/usr_?\\d+$/.test(t) || cb === 'admin_usuarios' || cb.startsWith('usr_')) return 1; return 2; })() }}"
+        "numberOutputs": 4,
+        "output": "={{ (function(){ const j = $json; const cb = String(j.callback_data || ''); const t = String(j.texto || '').trim(); if (cb === 'admin_invitar' || t === '/invitar') return 0; if (t === '/usuarios' || /^\\/usr_?\\d+$/.test(t) || cb === 'admin_usuarios' || cb.startsWith('usr_')) return 1; if (cb === 'cmd:reportes' || cb.startsWith('rep:') || t === '/reportes' || t.startsWith('/reportes_correo')) return 2; return 3; })() }}"
       },
       "id": "99d544ae-32ed-4e95-9f23-5ef8fa34f56a",
       "name": "¿Invitar usuario?",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.4,
       "position": [
-        3968,
-        3968
+        1648,
+        656
       ]
     },
     {
@@ -206,8 +212,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        4784,
-        3952
+        2992,
+        480
       ],
       "onError": "continueErrorOutput"
     },
@@ -222,15 +228,15 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.4,
       "position": [
-        4192,
-        3664
+        1872,
+        1232
       ]
     },
     {
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "Q1uFgoP9qoGfbXFE",
+          "value": "a07c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e70",
           "mode": "list",
           "cachedResultUrl": "/workflow/Q1uFgoP9qoGfbXFE",
           "cachedResultName": "[MYRA] 07 · Maestras"
@@ -329,8 +335,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        4384,
-        3584
+        2992,
+        864
       ],
       "onError": "continueErrorOutput"
     },
@@ -345,15 +351,15 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.4,
       "position": [
-        1888,
-        2720
+        2096,
+        1440
       ]
     },
     {
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "6hQHaRPZY4BbfBUV",
+          "value": "1232930e-38d8-4f18-b5a4-667760438170",
           "mode": "list",
           "cachedResultUrl": "/workflow/6hQHaRPZY4BbfBUV",
           "cachedResultName": "[MYRA] 03 · Extracción"
@@ -373,8 +379,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        2560,
-        2480
+        2992,
+        1056
       ],
       "onError": "continueErrorOutput"
     },
@@ -382,7 +388,7 @@
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "xMeLHkpgaLaU0qI0",
+          "value": "f05c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e7f",
           "mode": "list",
           "cachedResultUrl": "/workflow/xMeLHkpgaLaU0qI0",
           "cachedResultName": "[MYRA] 05 · Comandos"
@@ -402,8 +408,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        2656,
-        3168
+        2992,
+        1248
       ],
       "onError": "continueErrorOutput"
     },
@@ -411,7 +417,7 @@
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "hVMbYIUV5bqUXwRR",
+          "value": "Lu2V0373HhRoTmph",
           "mode": "list",
           "cachedResultUrl": "/workflow/hVMbYIUV5bqUXwRR",
           "cachedResultName": "[MYRA] 02 · Voz a Texto"
@@ -510,8 +516,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        2112,
-        2480
+        2336,
+        1488
       ],
       "onError": "continueErrorOutput"
     },
@@ -524,8 +530,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2336,
-        2480
+        2544,
+        1536
       ]
     },
     {
@@ -539,15 +545,15 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.4,
       "position": [
-        2336,
-        2384
+        2768,
+        1536
       ]
     },
     {
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "Q1uFgoP9qoGfbXFE",
+          "value": "a07c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e70",
           "mode": "list",
           "cachedResultUrl": "/workflow/Q1uFgoP9qoGfbXFE",
           "cachedResultName": "[MYRA] 07 · Maestras"
@@ -646,8 +652,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        2560,
-        2304
+        2992,
+        1616
       ],
       "onError": "continueErrorOutput"
     },
@@ -655,7 +661,7 @@
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "RYJNXkG5NjiSqEKq",
+          "value": "44952e4c-c434-49f7-9a1b-8ec4d1a904a1",
           "mode": "list",
           "cachedResultUrl": "/workflow/RYJNXkG5NjiSqEKq",
           "cachedResultName": "[MYRA] 04 · Confirmación"
@@ -675,8 +681,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        2112,
-        2960
+        2992,
+        1808
       ],
       "onError": "continueErrorOutput"
     },
@@ -689,8 +695,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2112,
-        2768
+        2352,
+        1840
       ]
     },
     {
@@ -706,13 +712,13 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2336,
-        2768
+        2576,
+        1840
       ],
       "webhookId": "dd45fabf-fe52-4b20-a657-17d94ee21fbc",
       "credentials": {
         "telegramApi": {
-          "id": "uc8UvlYCV8azBPQJ",
+          "id": "YPgCfnQDmZ3qwb8E",
           "name": "Telegram account"
         }
       }
@@ -730,13 +736,13 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1440,
-        3136
+        3248,
+        2208
       ],
       "webhookId": "7b8567cd-fd16-40a1-8ca4-bd0481300c08",
       "credentials": {
         "telegramApi": {
-          "id": "uc8UvlYCV8azBPQJ",
+          "id": "YPgCfnQDmZ3qwb8E",
           "name": "Telegram account"
         }
       }
@@ -763,8 +769,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        1200,
-        3136
+        2992,
+        2096
       ],
       "id": "9e46eeda-23d2-4063-af29-bb1120e68a79",
       "name": "Call '[MYRA] 10 - Onboarding y Vinculación'",
@@ -792,8 +798,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        4624,
-        4112
+        2992,
+        672
       ],
       "id": "116b7eec-911b-43aa-bf31-8bc77f79f640",
       "name": "Call '[MYRA] 12 - Admin Gestionar Usuarios'",
@@ -810,8 +816,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1800,
-        1100
+        3504,
+        1216
       ],
       "id": "65014efe-5b84-4bc0-8c1c-3123b0419cf6",
       "name": "Avisar error al usuario",
@@ -822,9 +828,79 @@
           "name": "Telegram account"
         }
       }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "b13c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e13",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/b13c0a2e-7b3d-4c8a-9e1f-2a3b4c5d6e13",
+          "cachedResultName": "[MYRA] 13 · Reportes"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telegram_chat_id": "={{ $json.telegram_chat_id }}",
+            "texto": "={{ $json.texto }}",
+            "callback_data": "={{ $json.callback_data }}",
+            "usuario": "={{ $json.usuario }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telegram_chat_id",
+              "displayName": "telegram_chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "callback_data",
+              "displayName": "callback_data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "usuario",
+              "displayName": "usuario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1120,
+        -400
+      ],
+      "id": "7e2b4b27-dbaf-491b-b6a9-129e2b60f442",
+      "name": "Enviar a reportes",
+      "onError": "continueErrorOutput"
     }
   ],
-  "pinData": {},
   "connections": {
     "Telegram Trigger": {
       "main": [
@@ -857,13 +933,7 @@
             "index": 0
           }
         ],
-        [
-          {
-            "node": "Avisar error al usuario",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        []
       ]
     },
     "Evaluar autorizacion": {
@@ -904,13 +974,7 @@
             "index": 0
           }
         ],
-        [
-          {
-            "node": "Avisar error al usuario",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        []
       ]
     },
     "Preparar admin": {
@@ -936,6 +1000,13 @@
         [
           {
             "node": "Call '[MYRA] 12 - Admin Gestionar Usuarios'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar a reportes",
             "type": "main",
             "index": 0
           }
@@ -1165,18 +1236,58 @@
           }
         ]
       ]
+    },
+    "Enviar a reportes": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Avisar error al usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "b41769a9-77ba-4e33-8768-12dd527b9774",
+  "staticData": null,
   "meta": {
     "instanceId": "394c1237d24a05cc783acc75d441f3ba8bc544ff8a67a56a8dff14706c755ce2"
   },
   "nodeGroups": [],
-  "id": "Is0mowdFEhaSlVpL",
-  "tags": []
+  "pinData": {},
+  "versionId": "279115fe-296d-4512-97c6-b38a74939b20",
+  "activeVersionId": "279115fe-296d-4512-97c6-b38a74939b20",
+  "versionCounter": 147,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-10-31T19:22:57.314Z",
+      "createdAt": "2026-10-31T19:22:57.314Z",
+      "role": "workflow:owner",
+      "workflowId": "0af28059-7545-448c-9aa6-1dd7927e79a4",
+      "projectId": "ZlvxrIvP3V3KROE9",
+      "project": {
+        "updatedAt": "2026-09-22T23:22:18.851Z",
+        "createdAt": "2026-09-22T23:11:48.748Z",
+        "id": "ZlvxrIvP3V3KROE9",
+        "name": "CARLOS ANDRES TAPIA PAREDES <tapiacarlostapiaxd@hotmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "f30d85d5-80e7-4017-9021-2cf07e99747a"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version 279115fe",
+    "description": ""
+  }
 }
